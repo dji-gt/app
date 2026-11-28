@@ -239,7 +239,7 @@
     const banda = t.banda ? `<div class="tj-banda">${esc(t.bandaTxt||BANDA)}</div>` : "";
     const pp = t.ppOn ? ppLinea(t) : "";
     // promoción con fecha (Black Friday…): franja negra con hasta cuándo vale
-    const promo = t.promo ? `<div class="tj-bf"><b>${esc(String(t.promo.nombre).toUpperCase())}</b> Precio especial válido hasta el ${esc(String(t.promo.hasta).split("-").reverse().join("/"))}</div>` : "";
+    const promo = t.promo ? `<div class="tj-bf"><b>${esc(String(t.promo.nombre).toUpperCase())}</b> Precio especial por tiempo limitado</div>` : "";
     let cuerpo, abajo="";
     if(!doble){
       const p=partes[0]||{titulo:"",vers:[]};
