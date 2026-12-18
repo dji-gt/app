@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traspasos · DJI</title>
+<style>
+  :root{
+    --bg:#f3f4f7; --card:#ffffff; --ink:#14171c; --ink-2:#3b424d; --muted:#8b93a1;
+    --line:#e9ebef; --line-2:#f1f3f6;
+    --black:#111318; --black-2:#1b1e26;
+    --accent:#2563eb; --accent-d:#1d4ed8; --accent-bg:#eef3fe;
+    --ok:#0e9f6e; --ok-bg:#e7f7f0;
+    --warn:#b7791f; --warn-bg:#fdf6e6; --warn-br:#f0e0b8;
+    --err:#e02424; --err-bg:#fdecec;
+    --slate:#44546a;
+    --shadow-sm:0 1px 2px rgba(16,24,40,.06);
+    --shadow:0 1px 3px rgba(16,24,40,.06),0 10px 26px rgba(16,24,40,.05);
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  [hidden]{display:none!important}
+  input,button,select{font-family:inherit}
+
+  .appbar{background:var(--black);color:#fff;padding:0 22px;display:flex;align-items:center;gap:12px;height:66px;position:sticky;top:0;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.16)}
+  .appbar b{font-size:17px;font-weight:750;white-space:nowrap}
+  .appbar .sub{font-size:13px;color:rgba(255,255,255,.6);font-weight:600}
+  .ab-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .appbar .logo{height:26px;opacity:.95;margin-left:4px}
+
+  .wrap{max-width:1320px;margin:0 auto;padding:18px 20px 40px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+  .paso{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);margin:4px 0 10px}
+  .paso:not(:first-child){margin-top:18px}
+
+  .tiendas{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+  .campo{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:750;color:var(--ink-2)}
+  select,.in{width:100%;border:2px solid var(--line);border-radius:11px;padding:10px 11px;font-size:15px;font-weight:650;outline:none;background:#fff;color:var(--ink)}
+  select:focus,.in:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .cod{font-family:"Consolas","SF Mono",monospace;font-size:12px;color:var(--muted);font-weight:700}
+  .swap{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--accent);cursor:pointer}
+  .swap:hover{background:var(--accent-bg)}
+  .fila2{display:flex;gap:10px;align-items:end;margin-top:10px;flex-wrap:wrap}
+  .fila2 .campo{flex:0 0 190px}
+  .aviso{background:var(--warn-bg);border:1px solid var(--warn-br);color:#8a5b12;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:650;margin-top:10px}
+
+  .buscador{position:relative}
+  .buscador .in{padding-left:40px}
+  .buscador>span{position:absolute;left:13px;top:12px;font-size:16px;opacity:.6}
+  .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(16,24,40,.16);z-index:20;max-height:340px;overflow:auto}
+  .sug button{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:none;background:#fff;padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--line-2);font-size:14px;color:var(--ink)}
+  .sug button:hover,.sug button.on{background:var(--accent-bg)}
+  .sug img,.sug .sf{width:40px;height:40px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px}
+  .sug b{display:block;font-weight:650;line-height:1.25}
+  .sug .nada{padding:12px;color:var(--muted);font-weight:600;font-size:13.5px}
+
+  .items{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .it{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:8px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:#fff}
+  .it.brilla{box-shadow:0 0 0 3px rgba(37,99,235,.3)}
+  .it .desc{border:1px solid transparent;border-radius:8px;padding:4px 6px;font-size:14px;font-weight:650;width:100%;outline:none;background:transparent;color:var(--ink);resize:none;overflow:hidden;line-height:1.3;font-family:inherit;display:block;field-sizing:content}
+  .it .desc:hover{border-color:var(--line)}
+  .it .desc:focus{border-color:var(--accent);background:#fff}
+  .it .desc.falta{border-color:var(--warn-br);background:var(--warn-bg)}
+  .it .cod{padding-left:7px}
+  .cnt{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+  .cnt button{width:34px;height:36px;border:none;background:var(--line-2);font-size:19px;font-weight:800;color:var(--ink-2);cursor:pointer}
+  .cnt input{width:50px;height:36px;border:none;text-align:center;font-size:17px;font-weight:800;outline:none;-moz-appearance:textfield}
+  .cnt input::-webkit-outer-spin-button,.cnt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .x{width:36px;height:36px;border-radius:10px;border:none;background:var(--line-2);color:var(--ink-2);font-weight:800;cursor:pointer}
+  .x:hover{background:var(--err-bg);color:#b71c1c}
+  .vacio{border:1.5px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);font-weight:650}
+  .pie{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .pie #total{font-weight:800;font-size:14.5px;margin-right:auto}
+
+  .prev{background:#eef0f4;border-radius:12px;padding:12px;min-height:120px;display:flex;align-items:center;justify-content:center}
+  .prev img{max-width:100%;height:auto;display:block;border-radius:4px;box-shadow:var(--shadow)}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .acts .btn{flex:1 1 auto}
+  .btn{border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--accent);color:#fff}.btn.primary:hover:not(:disabled){background:var(--accent-d)}
+  .btn.dark{background:var(--black);color:#fff}
+  .btn.ghost{background:var(--line-2);color:var(--ink-2)}.btn.ghost:hover:not(:disabled){background:#e7eaef}
+  .btn.sm{padding:8px 12px;font-size:13px;border-radius:9px}
+  .btn.hecho{background:var(--ok)!important;color:#fff}
+  .ayuda{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:10px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--black);color:#fff;padding:11px 16px;border-radius:11px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:300;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:980px){ .grid{grid-template-columns:1fr} }
+  @media(max-width:720px){
+    .appbar{padding:0 14px;height:60px}
+    .appbar .sub{display:none}
+    .wrap{padding:12px 12px 40px}
+    .card{padding:14px}
+    .tiendas{grid-template-columns:1fr}
+    .swap{justify-self:center;transform:rotate(90deg)}
+    .fila2 .campo{flex:1 1 100%}
+    .it{grid-template-columns:minmax(0,1fr) 36px}
+    .it>div:first-child{grid-column:1;grid-row:1}
+    .it .x{grid-column:2;grid-row:1;align-self:start}
+    .it .cnt{grid-column:1/-1;grid-row:2;justify-self:start}
+  }
+</style>
+</head>
+<body>
+<div class="appbar">
+  <b>🔁 Traspasos</b><span class="sub">Traslado de mercadería entre tiendas</span>
+  <div class="ab-right">
+    <span id="nubeEstado"></span>
+    <img src="../recepcion/logo.png" class="logo" alt="DJI">
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+    <section class="card">
+      <div class="paso">1 · ¿De qué tienda a qué tienda?</div>
+      <div class="tiendas">
+        <label class="campo">Tienda que envía<select id="envia"></select></label>
+        <button class="swap" id="btnSwap" title="Intercambiar las tiendas" aria-label="Intercambiar las tiendas">⇄</button>
+        <label class="campo">Tienda que recibe<select id="recibe"></select></label>
+      </div>
+      <div class="fila2"><label class="campo">Fecha<input class="in" type="date" id="fecha"></label></div>
+      <div class="aviso" id="avisoMisma" hidden>⚠️ La tienda que envía y la que recibe son la misma.</div>
+
+      <div class="paso">2 · Productos y cantidades</div>
+      <div class="buscador"><span>🔎</span><input class="in" id="q" type="search" placeholder="Buscá por nombre o código, o escaneá el código de barras…" autocomplete="off" spellcheck="false" enterkeyhint="done"><div class="sug" id="sug" hidden></div></div>
+      <div class="items" id="items"></div>
+      <div class="pie"><span id="total"></span><button class="btn ghost sm" id="btnNuevo">🗑️ Empezar otro traspaso</button></div>
+    </section>
+
+    <section class="card">
+      <div class="paso">3 · Copiá la imagen y mandala</div>
+      <div class="prev" id="prevBox"><img id="prev" alt="Formato de traslado"></div>
+      <div class="acts" id="acts">
+        <button class="btn primary" id="btnCopiar">📋 Copiar imagen</button>
+        <button class="btn dark" id="btnBajar">⬇️ Descargar imagen</button>
+        <button class="btn ghost" id="btnCompartir" hidden>📤 Compartir</button>
+        <button class="btn ghost" id="btnTexto">💬 Copiar en texto</button>
+      </div>
+      <div class="ayuda">La imagen sale con el mismo formato del Excel de traslados. Lo que vas poniendo se queda guardado en esta computadora hasta que empecés otro traspaso.</div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../nube.js?v=20261218a"></script>
+<script src="../recepcion/catalog.js?v=20261218a"></script>
+<script>
+/* ============================================================
+   TRASPASOS: formato de traslado de mercadería entre tiendas.
+   - Bodegas: Oakland Mall BCE/STOCK · Pradera Concepción BPCS/STOCK · Miraflores BMFS/STOCK
+   - Nombres de los productos: los del Excel "Formato de traslados" (hoja Mercaderia);
+     si un código no está ahí, el del catálogo de Recepción o el del inventario del sistema.
+   - La imagen copia el formato del Excel (banda gris azulado con el logo, fecha y tabla).
+   ============================================================ */
+"use strict";
+const TIENDAS = [
+  {k:"BCE/STOCK",  nombre:"Oakland Mall"},
+  {k:"BPCS/STOCK", nombre:"Pradera Concepción"},
+  {k:"BMFS/STOCK", nombre:"Miraflores"}
+];
+// hoja "Mercaderia" del Excel de traslados: código y nombre como salen en el formato
+const MERCADERIA = [
+  ["D00008", "DJI Air 3S fly more combo RC 2"],
+  ["D00034", "DJI Osmo mobile 8"],
+  ["D00012", "DJI Mini 3 con control remoto RC-N1"],
+  ["D00017", "DJI Osmo mobile 7"],
+  ["D00023", "DJI Mic Mini 2TX + 1RX + estuche de carga"],
+  ["D00033", "DJI Mini 5 Pro fly more combo plus (RC2)"],
+  ["D00040", "Drone DJI Neo 2"],
+  ["D00043", "DJI Avata 2 fly smart combo (three batteries)"],
+  ["D00045", "DJI Osmo action 6 adventure combo"],
+  ["T00005", "Memoria Kingston microSDXC 256GB extreme clase 3 4ta Gen"],
+  ["T00004", "Memoria Kingston microSDXC 128GB extreme clase 10 4ta Gen"],
+  ["D00046", "DJI RS 5 Combo"],
+  ["D00042", "DJI Neo 2 motion fly more combo"],
+  ["D00025", "DJI Mavic 4 Pro 512GB creator combo (RC Pro 2)"],
+  ["D00052", "Kit de extension DJI para Osmo Action"],
+  ["D00053", "Estuche impermeable DJI para Osmo Action 60m"],
+  ["D00055", "Adaptador de expansión DJI para Osmo Pocket 3"],
+  ["D00050", "Soporte de correa DJI para mochila para Osmo"],
+  ["D00044", "DJI Osmo action 6 standard combo"],
+  ["D00004", "DJI Osmo pocket 3 creator combo"],
+  ["D00051", "Correa de mano DJI para Osmo Action 360°"],
+  ["D00031", "DJI Osmo Nano 128GB"],
+  ["D00067", "DJI Mic Mini 2 2TX + 1RX + estuche de carga"],
+  ["D00072", "DJI Osmo Mobile 8P standard combo"],
+  ["D00011", "DJI Flip fly more combo RC 2"],
+  ["D00073", "DJI Osmo Mobile 8P advanced tracking combo"],
+  ["D00063", "DJI Avata 360 fly more combo (RC 2）"],
+  ["D00064", "DJI Avata 360 (RC 2）"],
+  ["D00065", "DJI Avata 360 motion fly more combo (Goggles N3)"],
+  ["D00061", "DJI Osmo Pocket 4 standard combo"],
+  ["D00068", "DJI Mic Mini 2 2TX + 1RX movil + estuche de carga"],
+  ["D00026", "DJI Mic 3 2TX + 1RX + estuche de carga"],
+  ["D00066", "DJI Lito X1 fly more combo plus (RC 2)"],
+  ["D00005", "DJI Osmo action 5 pro adventure combo"],
+  ["D00007", "DJI Osmo 360 adventure combo"],
+  ["D00062", "DJI Osmo Pocket 4 creator combo"],
+  ["D00030", "DJI Osmo Nano 64GB"],
+  ["D00021", "DJI RS 4 Pro combo"],
+  ["D00037", "Soporte para cuello DJI para Osmo"],
+  ["D00022", "(L)Grabadora con microfono DJI Mic Mini 1TX + 1RX"],
+  ["D00069", "DJI Mic Mini 2 1TX + 1RX movil + estuche de carga"],
+  ["D00070", "DJI Mic Mini 2 1TX + 1RX"],
+  ["T00002", "Estuche Pgytech para Osmo Mobile 4/Osmo Pocket/Pocket 2/Osmo Action"],
+  ["D00020", "DJI RS 4 Mini combo"],
+  ["D00078", "Cubierta magnética multicolor para Mic Mini 2"],
+  ["D00049", "Soporte magnetico DJI giratorio para Osmo"],
+  ["D00058", "DJI Lito X1 fly more combo RC 2"],
+  ["D00076", "DJI RS 4 Pro combo 2026"],
+  ["D00060", "DJI Lito 1 fly more combo RC-N3"],
+  ["D00059", "DJI Lito 1"],
+  ["D00057", "DJI Lito X1"],
+  ["D00041", "Drone DJI Neo 2 fly more combo"],
+  ["D00056", "DJI Lito X1 fly more combo RC-N3"],
+  ["D00002", "Control remoto 3 DJI FPV"],
+  ["D00080", "DJI Mic Mini 2s 1TX + 1RX movil + estuche de carga"],
+  ["D00081", "DJI Mic Mini 2s 1TX + 1 RX"],
+  ["D00054", "Kit de mini extension DJI para Osmo"],
+  ["D00082", "DJI Osmo Nano on the go combo"],
+  ["D00088", "DJI Osmo Pocket 4P vlog combo"],
+  ["D00087", "DJI Osmo Pocket 4P standard combo"],
+  ["D00086", "DJI Osmo 360 II standard combo"],
+  ["T00007", "Alfombra de aterrizaje Treasurecave reversible azul/naranja para Drone DJI 75cm"],
+  ["D00083", "Camara DJI Osmo 360 II adventure combo"]
+];
+const LS = "dji_traspaso_v1";
+
+const $ = id => document.getElementById(id);
+const S = v => String(v ?? "").trim();
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fold(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/([a-z])(\d)/g,"$1 $2").replace(/(\d)([a-z])/g,"$1 $2").replace(/[^a-z0-9]+/g," ").trim();}
+const dos = n => String(n).padStart(2,"0");
+function hoyISO(){ const d=new Date(); return d.getFullYear()+"-"+dos(d.getMonth()+1)+"-"+dos(d.getDate()); }
+const fechaTxt = f => /^\d{4}-\d{2}-\d{2}$/.test(f||"") ? f.split("-").reverse().join("/") : "";
+const tienda = k => TIENDAS.find(t=>t.k===k) || TIENDAS[0];
+let tToast;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(tToast); tToast=setTimeout(()=>t.classList.remove("show"),2800); }
+function flash(btn, txt){ const o=btn.innerHTML; btn.innerHTML="✓ "+txt; btn.classList.add("hecho"); setTimeout(()=>{ btn.innerHTML=o; btn.classList.remove("hecho"); },1600); }
+
+// ---------- productos ----------
+let productos = {};   // código -> {d, e (código de barras), img}
+let porEan = {};
+let deltaCat = null, sistema = null;
+function armarProductos(){
+  const P={};
+  const poner=(c,d,e,img)=>{ c=S(c).toUpperCase(); if(!c) return; const x=P[c]||(P[c]={d:"",e:"",img:""}); if(!x.d && S(d)) x.d=S(d); if(!x.e && S(e)) x.e=S(e).replace(/\D/g,""); if(!x.img && img) x.img=img; };
+  MERCADERIA.forEach(([c,d])=>poner(c,d));
+  // catálogo de Recepción (con los cambios de la nube)
+  const cat={};
+  (window.CATALOGO_BASE||[]).forEach(b=>{ cat[S(b.codigo).toUpperCase()]={d:b.descripcion, e:b.ean, img:b.img?"../recepcion/"+b.img:""}; });
+  if(deltaCat){
+    const ov=deltaCat.overrides&&typeof deltaCat.overrides==="object"?deltaCat.overrides:{};
+    for(const orig in ov){ const o=ov[orig]; if(!o) continue; const k=S(orig).toUpperCase(), b=cat[k]||{}; const nuevo={d:S(o.descripcion)||b.d||"", e:o.ean!==undefined?S(o.ean):b.e||"", img:b.img||""}; if(o.codigo && S(o.codigo).toUpperCase()!==k) delete cat[k]; cat[S(o.codigo||orig).toUpperCase()]=nuevo; }
+    (Array.isArray(deltaCat.added)?deltaCat.added:[]).forEach(a=>{ if(a && a.codigo && !cat[S(a.codigo).toUpperCase()]) cat[S(a.codigo).toUpperCase()]={d:S(a.descripcion), e:S(a.ean), img:""}; });
+  }
+  for(const c in cat) poner(c, cat[c].d, cat[c].e, cat[c].img);
+  // inventario del sistema (el Excel que se carga en Cíclicos)
+  if(sistema) for(const k in sistema){ const r=k.match(/^p:(.{1,30})$/); if(r && Array.isArray(sistema[k])) poner(r[1], sistema[k][2], sistema[k][3]); }
+  productos=P; porEan={};
+  for(const c in P) if(P[c].e && P[c].e.length>=8 && !porEan[P[c].e]) porEan[P[c].e]=c;
+}
+function buscar(q){
+  const t=fold(q).split(" ").filter(Boolean), up=S(q).toUpperCase();
+  if(!t.length) return [];
+  const L=[];
+  for(const c in productos){
+    const p=productos[c], pal=fold(p.d).split(" ");
+    if(c===up) L.push([0,c]);
+    else if(c.startsWith(up)) L.push([1,c]);
+    // cada palabra buscada: los números tienen que ser la palabra completa ("4" no es "3" ni "00004")
+    else if(t.every(w=>/^\d+$/.test(w) ? pal.includes(w) : pal.some(x=>x.startsWith(w)))) L.push([2,c]);
+  }
+  return L.sort((a,b)=>a[0]-b[0] || (productos[a[1]].d||"").localeCompare(productos[b[1]].d||"","es")).slice(0,12).map(x=>x[1]);
+}
+
+// ---------- el traspaso (se guarda en esta computadora) ----------
+let tr = {fecha:"", envia:"BCE/STOCK", recibe:"BPCS/STOCK", items:[]};   // items: [{c, d, n}]
+function limpiar(o){
+  o=o&&typeof o==="object"?o:{};
+  const ok=k=>TIENDAS.some(t=>t.k===k);
+  const items=(Array.isArray(o.items)?o.items:[]).filter(x=>x&&S(x.c)).slice(0,200).map(x=>({c:S(x.c).toUpperCase().slice(0,30), d:S(x.d).slice(0,160), n:Math.max(1,Math.min(9999,Math.round(Number(x.n)||1)))}));
+  return {fecha:/^\d{4}-\d{2}-\d{2}$/.test(S(o.fecha))?S(o.fecha):"", envia:ok(o.envia)?o.envia:"BCE/STOCK", recibe:ok(o.recibe)?o.recibe:"BPCS/STOCK", items};
+}
+function guardar(){ try{ localStorage.setItem(LS, JSON.stringify(tr)); }catch(e){} }
+try{ tr=limpiar(JSON.parse(localStorage.getItem(LS)||"null")); }catch(e){}
+const fecha = () => tr.fecha || hoyISO();
+const totalU = () => tr.items.reduce((a,x)=>a+x.n,0);
+
+function agregar(c){
+  c=S(c).toUpperCase(); if(!c) return;
+  const ya=tr.items.find(x=>x.c===c);
+  if(ya){ ya.n=Math.min(9999,ya.n+1); toast(`+1 · ${ya.d||c} (van ${ya.n})`); }
+  else tr.items.push({c, d:(productos[c]||{}).d||"", n:1});
+  guardar(); pintarItems(); pintarImagen();
+  const el=document.querySelector(`.it[data-c="${CSS.escape(c)}"]`);
+  if(el){ el.scrollIntoView({block:"nearest", behavior:"smooth"}); el.classList.add("brilla"); setTimeout(()=>el.classList.remove("brilla"),900); }
+}
+
+// ---------- pantalla ----------
+function pintarTiendas(){
+  const op=sel=>TIENDAS.map(t=>`<option value="${t.k}" ${t.k===sel?"selected":""}>${esc(t.nombre)} · ${t.k}</option>`).join("");
+  $("envia").innerHTML=op(tr.envia); $("recibe").innerHTML=op(tr.recibe);
+  $("fecha").value=fecha();
+  $("avisoMisma").hidden = tr.envia!==tr.recibe;
+}
+function pintarItems(){
+  const el=$("items");
+  if(!tr.items.length){ el.innerHTML=`<div class="vacio">Buscá arriba los productos que van en el traspaso.</div>`; }
+  else el.innerHTML=tr.items.map((x,i)=>`<div class="it" data-c="${esc(x.c)}">
+      <div><textarea class="desc ${x.d?"":"falta"}" data-i="${i}" rows="${x.d.length>38?2:1}" placeholder="Escribí el nombre del producto" maxlength="160" aria-label="Descripción">${esc(x.d)}</textarea><div class="cod">${esc(x.c)}</div></div>
+      <span class="cnt"><button type="button" data-a="menos" data-i="${i}" aria-label="Uno menos">−</button><input type="number" inputmode="numeric" min="1" max="9999" value="${x.n}" data-n="${i}" aria-label="Cantidad"><button type="button" data-a="mas" data-i="${i}" aria-label="Uno más">+</button></span>
+      <button class="x" data-a="quitar" data-i="${i}" title="Quitar" aria-label="Quitar">✕</button>
+    </div>`).join("");
+  const u=totalU();
+  $("total").textContent = tr.items.length ? `${tr.items.length} ${tr.items.length===1?"producto":"productos"} · ${u} ${u===1?"unidad":"unidades"}` : "";
+  ["btnCopiar","btnBajar","btnCompartir","btnTexto"].forEach(id=>$(id).disabled=!tr.items.length);
+}
+let selSug=0, lista=[];
+function pintarSug(){
+  const q=$("q").value, box=$("sug");
+  if(!S(q)){ box.hidden=true; return; }
+  lista=buscar(q); selSug=Math.min(selSug, Math.max(0,lista.length-1));
+  box.hidden=false;
+  box.innerHTML = lista.length ? lista.map((c,i)=>{ const p=productos[c]; return `<button type="button" class="${i===selSug?"on":""}" data-c="${esc(c)}">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:`<span class="sf">📦</span>`}<span><b>${esc(p.d||"(sin nombre)")}</b><span class="cod">${esc(c)}</span></span></button>`; }).join("")
+    : `<div class="nada">No encontré “${esc(q)}”.${/^[A-Za-z]\d{4,6}$/.test(S(q))?` Presioná Enter para agregar el código ${esc(S(q).toUpperCase())} y escribí su nombre.`:""}</div>`;
+}
+
+// ---------- imagen (igual al Excel) ----------
+const COLS = [{t:"Código", w:120}, {t:"Descripción", w:680}, {t:"Cantidad", w:160}, {t:"Bodega que envía", w:230}, {t:"Bodega que recibe", w:230}];
+const FUENTE = (p,s) => `${p} ${s}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+function envolver(g, texto, maxW, maxL){
+  const pal=String(texto).split(" "), L=[]; let cur="";
+  for(const w of pal){ const t=cur?cur+" "+w:w; if(g.measureText(t).width>maxW && cur){ L.push(cur); cur=w; } else cur=t; }
+  if(cur) L.push(cur);
+  if(maxL && L.length>maxL){ L.length=maxL; L[maxL-1]+="…"; }
+  return L;
+}
+let logo=null;
+const cargarLogo = () => logo ? Promise.resolve(logo) : new Promise(ok=>{ const i=new Image(); i.onload=()=>{ logo=i; ok(i); }; i.onerror=()=>ok(null); i.src="../recepcion/logo.png"; });
+async function imagen(){
+  const im=await cargarLogo();
+  const W=COLS.reduce((a,c)=>a+c.w,0), BANDA=150, FECHA=54, CAB=50, PAD=14, k=2;
+  const m=document.createElement("canvas").getContext("2d"); m.font=FUENTE("400",22);
+  const filas=tr.items.map(x=>{ const l=envolver(m, x.d||"(sin nombre)", COLS[1].w-2*PAD, 2); return {x, l, h:Math.max(48, l.length*28+20)}; });
+  const TOT=48;
+  const H=BANDA+FECHA+CAB+filas.reduce((a,f)=>a+f.h,0)+TOT;
+  const c=document.createElement("canvas"); c.width=W*k; c.height=H*k;
+  const g=c.getContext("2d"); g.scale(k,k);
+  g.fillStyle="#ffffff"; g.fillRect(0,0,W,H);
+  // banda con el logo
+  g.fillStyle="#44546a"; g.fillRect(0,0,W,BANDA+FECHA);
+  g.fillStyle="#ffffff"; g.textBaseline="middle"; g.textAlign="left"; g.font=FUENTE("700",38);
+  g.fillText("Formato de traslado", 28, 62);
+  g.font=FUENTE("400",22); g.fillStyle="rgba(255,255,255,.78)";
+  g.fillText(`${tienda(tr.envia).nombre} → ${tienda(tr.recibe).nombre}`, 28, 108);
+  if(im){ const lh=86, lw=im.naturalWidth*lh/im.naturalHeight; g.drawImage(im, W-28-lw, (BANDA-lh)/2, lw, lh); }
+  // fecha
+  g.fillStyle="rgba(255,255,255,.18)"; g.fillRect(0,BANDA,W,1);
+  g.fillStyle="#ffffff"; g.font=FUENTE("700",24); g.fillText("Fecha:", 28, BANDA+FECHA/2);
+  g.font=FUENTE("400",24); g.fillText(fechaTxt(fecha()), 28+g.measureText("Fecha:  ").width+40, BANDA+FECHA/2);
+  // encabezado de la tabla
+  let y=BANDA+FECHA;
+  g.fillStyle="#808080"; g.fillRect(0,y,W,CAB);
+  g.fillStyle="#ffffff"; g.font=FUENTE("700",22); g.textAlign="center";
+  let x=0; COLS.forEach(col=>{ g.fillText(col.t, x+col.w/2, y+CAB/2); x+=col.w; });
+  y+=CAB;
+  // filas
+  const linea=(y1)=>{ g.fillStyle="#bfbfbf"; g.fillRect(0,y1,W,1); };
+  filas.forEach(f=>{
+    linea(y);
+    g.fillStyle="#000000"; g.font=FUENTE("400",22);
+    g.textAlign="left"; g.fillText(f.x.c, PAD, y+f.h/2);
+    f.l.forEach((l,i)=>g.fillText(l, COLS[0].w+PAD, y+f.h/2+(i-(f.l.length-1)/2)*28));
+    g.textAlign="center";
+    g.fillText(String(f.x.n), COLS[0].w+COLS[1].w+COLS[2].w/2, y+f.h/2);
+    g.fillText(tr.envia, COLS[0].w+COLS[1].w+COLS[2].w+COLS[3].w/2, y+f.h/2);
+    g.fillText(tr.recibe, W-COLS[4].w/2, y+f.h/2);
+    y+=f.h;
+  });
+  // total
+  g.fillStyle="#f2f2f2"; g.fillRect(0,y,W,TOT); linea(y);
+  g.fillStyle="#000000"; g.font=FUENTE("700",22); g.textAlign="right";
+  g.fillText("Total de unidades", COLS[0].w+COLS[1].w-PAD, y+TOT/2);
+  g.textAlign="center"; g.fillText(String(totalU()), COLS[0].w+COLS[1].w+COLS[2].w/2, y+TOT/2);
+  // líneas de las columnas y el borde
+  g.fillStyle="#bfbfbf"; x=0;
+  COLS.slice(0,-1).forEach(col=>{ x+=col.w; g.fillRect(x, BANDA+FECHA, 1, H-BANDA-FECHA); });
+  g.fillRect(0,H-1,W,1); g.fillRect(0,BANDA+FECHA,1,H-BANDA-FECHA); g.fillRect(W-1,BANDA+FECHA,1,H-BANDA-FECHA);
+  return c;
+}
+let turno=0;
+async function pintarImagen(){
+  const yo=++turno, box=$("prevBox");
+  if(!tr.items.length){ box.innerHTML=`<div class="vacio" style="width:100%">Aquí sale la imagen del traslado cuando agregués productos.</div>`; return; }
+  const c=await imagen(); if(yo!==turno) return;
+  box.innerHTML=`<img id="prev" alt="Formato de traslado" src="${c.toDataURL("image/png")}">`;
+}
+const blobDe = c => new Promise(ok=>c.toBlob(ok,"image/png"));
+const nombreArchivo = () => `Traslado ${tienda(tr.envia).nombre} a ${tienda(tr.recibe).nombre} ${fechaTxt(fecha()).replace(/\//g,"-")}.png`.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function texto(){
+  const L=[`*Traslado de mercadería* · ${fechaTxt(fecha())}`, `📤 Envía: ${tr.envia} (${tienda(tr.envia).nombre})`, `📥 Recibe: ${tr.recibe} (${tienda(tr.recibe).nombre})`, ""];
+  tr.items.forEach(x=>L.push(`• ${x.c} · ${x.d||"(sin nombre)"} — *${x.n}*`));
+  const u=totalU(); L.push("", `*Total: ${u} ${u===1?"unidad":"unidades"}*`);
+  return L.join("\n");
+}
+function revisar(){
+  if(!tr.items.length){ toast("Agregá al menos un producto"); return false; }
+  if(tr.envia===tr.recibe){ toast("⚠️ La tienda que envía y la que recibe son la misma"); return false; }
+  if(tr.items.some(x=>!x.d)){ toast("⚠️ Falta el nombre de algún producto"); }
+  return true;
+}
+
+// ---------- eventos ----------
+$("envia").addEventListener("change", e=>{ tr.envia=e.target.value; guardar(); pintarTiendas(); pintarImagen(); });
+$("recibe").addEventListener("change", e=>{ tr.recibe=e.target.value; guardar(); pintarTiendas(); pintarImagen(); });
+$("btnSwap").addEventListener("click", ()=>{ [tr.envia,tr.recibe]=[tr.recibe,tr.envia]; guardar(); pintarTiendas(); pintarImagen(); });
+$("fecha").addEventListener("change", e=>{ tr.fecha=/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)&&e.target.value!==hoyISO()?e.target.value:""; guardar(); pintarImagen(); });
+$("q").addEventListener("input", ()=>{ selSug=0; pintarSug(); });
+$("q").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); if(lista.length){ selSug=(selSug+(e.key==="ArrowDown"?1:-1)+lista.length)%lista.length; pintarSug(); } return; }
+  if(e.key==="Escape"){ $("sug").hidden=true; return; }
+  if(e.key!=="Enter") return;
+  e.preventDefault();
+  const t=S(e.target.value), dig=t.replace(/\D/g,"");
+  let c=null;
+  if(dig.length>=8 && dig===t && porEan[dig]) c=porEan[dig];
+  else if(productos[t.toUpperCase()]) c=t.toUpperCase();
+  else if(lista.length) c=lista[selSug]||lista[0];
+  else if(/^[A-Za-z]\d{4,6}$/.test(t)) c=t.toUpperCase();
+  if(!c){ if(t) toast(dig.length>=8?"No encontré ese código de barras":"No encontré ese producto"); return; }
+  agregar(c); e.target.value=""; $("sug").hidden=true;
+  if(!(productos[c]||{}).d){ const el=document.querySelector(`.it[data-c="${CSS.escape(c)}"] .desc`); if(el) el.focus(); }
+});
+$("sug").addEventListener("mousedown", e=>{ const b=e.target.closest("button[data-c]"); if(!b) return; e.preventDefault(); agregar(b.dataset.c); $("q").value=""; $("sug").hidden=true; $("q").focus(); });
+$("q").addEventListener("blur", ()=>setTimeout(()=>{ $("sug").hidden=true; },150));
+$("items").addEventListener("click", e=>{
+  const b=e.target.closest("[data-a]"); if(!b) return;
+  const i=+b.dataset.i, x=tr.items[i]; if(!x) return;
+  if(b.dataset.a==="mas") x.n=Math.min(9999,x.n+1);
+  else if(b.dataset.a==="menos"){ if(x.n>1) x.n--; else return; }
+  else if(b.dataset.a==="quitar") tr.items.splice(i,1);
+  guardar(); pintarItems(); pintarImagen();
+});
+$("items").addEventListener("change", e=>{
+  const t=e.target;
+  if(t.dataset.n!=null){ const x=tr.items[+t.dataset.n]; if(x){ x.n=Math.max(1,Math.min(9999,Math.round(Number(t.value)||1))); } }
+  else if(t.classList.contains("desc")){ const x=tr.items[+t.dataset.i]; if(x) x.d=S(t.value).slice(0,160); }
+  else return;
+  guardar(); pintarItems(); pintarImagen();
+});
+$("items").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.matches("input,textarea")){ e.preventDefault(); e.target.blur(); } });
+$("btnNuevo").addEventListener("click", ()=>{
+  if(tr.items.length && !confirm("¿Empezar otro traspaso? Se borra lo que está puesto aquí.")) return;
+  tr={fecha:"", envia:tr.envia, recibe:tr.recibe, items:[]}; guardar(); pintarTiendas(); pintarItems(); pintarImagen();
+});
+$("btnCopiar").addEventListener("click", async e=>{
+  const btn=e.currentTarget; if(!revisar()) return;
+  if(!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write){ toast("Este navegador no deja copiar imágenes: usá Descargar o Compartir"); return; }
+  try{ await navigator.clipboard.write([new ClipboardItem({"image/png": imagen().then(blobDe)})]); flash(btn,"Copiada"); toast("Imagen copiada — pegala en WhatsApp con Ctrl+V"); }
+  catch(err){ toast("No se pudo copiar la imagen"); }
+});
+$("btnBajar").addEventListener("click", async ()=>{
+  if(!revisar()) return;
+  const b=await blobDe(await imagen()), a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download=nombreArchivo(); document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+});
+if(navigator.share) $("btnCompartir").hidden=false;
+$("btnCompartir").addEventListener("click", async ()=>{
+  if(!revisar()) return;
+  try{
+    const f=new File([await blobDe(await imagen())], nombreArchivo(), {type:"image/png"});
+    const data=(navigator.canShare && navigator.canShare({files:[f]})) ? {files:[f]} : {text:texto()};
+    await navigator.share(data);
+  }catch(err){ if(err && err.name!=="AbortError") toast("No se pudo compartir"); }
+});
+$("btnTexto").addEventListener("click", async e=>{
+  const btn=e.currentTarget; if(!revisar()) return;
+  const t=texto();
+  try{ await navigator.clipboard.writeText(t); }
+  catch(err){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); }catch(_){} a.remove(); }
+  flash(btn,"Copiado"); toast("Texto copiado — pegalo en WhatsApp");
+});
+// si se queda abierto hasta otro día, la fecha sigue siendo la de hoy (salvo que la hayan cambiado)
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ $("fecha").value=fecha(); pintarImagen(); } });
+
+// ---------- nube: catálogo de Recepción y nombres del inventario del sistema ----------
+async function conectarNube(){
+  if(!window.Nube) return;
+  Nube.pintar($("nubeEstado"));
+  if(!Nube.conectado() || !await Nube.iniciar()) return;
+  Nube.escucharMapa("recepcion","catalogo",(m,existe)=>{ deltaCat=existe?m:null; armarProductos(); pintarSug(); });
+  Nube.escucharMapa("sistema","inventario",(m,existe)=>{ sistema=existe?m:null; armarProductos(); pintarSug(); });
+}
+
+// ---------- inicio ----------
+armarProductos();
+pintarTiendas(); pintarItems(); pintarImagen();
+conectarNube();
+</script>
+</body>
+</html>
