@@ -150,8 +150,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../nube.js?v=20261218a"></script>
-<script src="../recepcion/catalog.js?v=20261218a"></script>
+<script src="../nube.js?v=20261218b"></script>
+<script src="../recepcion/catalog.js?v=20261218b"></script>
 <script>
 /* ============================================================
    TRASPASOS: formato de traslado de mercadería entre tiendas.
@@ -335,7 +335,7 @@ function pintarSug(){
 }
 
 // ---------- imagen (igual al Excel) ----------
-const COLS = [{t:"Código", w:120}, {t:"Descripción", w:680}, {t:"Cantidad", w:160}, {t:"Bodega que envía", w:230}, {t:"Bodega que recibe", w:230}];
+const COLS = [{t:"Código", w:120, al:"left"}, {t:"Descripción", w:660, al:"left"}, {t:"Cantidad", w:220, al:"center"}, {t:"Bodega que envía", w:210, al:"center"}, {t:"Bodega que recibe", w:210, al:"center"}];
 const FUENTE = (p,s) => `${p} ${s}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 function envolver(g, texto, maxW, maxL){
   const pal=String(texto).split(" "), L=[]; let cur="";
@@ -346,55 +346,55 @@ function envolver(g, texto, maxW, maxL){
 }
 let logo=null;
 const cargarLogo = () => logo ? Promise.resolve(logo) : new Promise(ok=>{ const i=new Image(); i.onload=()=>{ logo=i; ok(i); }; i.onerror=()=>ok(null); i.src="../recepcion/logo.png"; });
+// fecha como en el Excel: 18/12/26
+const fechaCorta = f => { const t=fechaTxt(f); return t ? t.slice(0,6)+t.slice(8) : ""; };
+// igual al formato del Excel: banda gris azulado con el logo, "Fecha:", encabezado gris y filas con borde
 async function imagen(){
   const im=await cargarLogo();
-  const W=COLS.reduce((a,c)=>a+c.w,0), BANDA=150, FECHA=54, CAB=50, PAD=14, k=2;
-  const m=document.createElement("canvas").getContext("2d"); m.font=FUENTE("400",22);
-  const filas=tr.items.map(x=>{ const l=envolver(m, x.d||"(sin nombre)", COLS[1].w-2*PAD, 2); return {x, l, h:Math.max(48, l.length*28+20)}; });
-  const TOT=48;
-  const H=BANDA+FECHA+CAB+filas.reduce((a,f)=>a+f.h,0)+TOT;
+  const W=COLS.reduce((a,c)=>a+c.w,0), BANDA=158, FECHA=50, CAB=44, PAD=12, k=2;
+  const m=document.createElement("canvas").getContext("2d"); m.font=FUENTE("400",21);
+  const filas=tr.items.map(x=>{ const l=envolver(m, x.d||"(sin nombre)", COLS[1].w-2*PAD, 2); return {x, l, h:Math.max(42, l.length*26+16)}; });
+  const H=BANDA+FECHA+CAB+filas.reduce((a,f)=>a+f.h,0);
   const c=document.createElement("canvas"); c.width=W*k; c.height=H*k;
   const g=c.getContext("2d"); g.scale(k,k);
   g.fillStyle="#ffffff"; g.fillRect(0,0,W,H);
-  // banda con el logo
+  // banda con el logo a la derecha y la fecha
   g.fillStyle="#44546a"; g.fillRect(0,0,W,BANDA+FECHA);
-  g.fillStyle="#ffffff"; g.textBaseline="middle"; g.textAlign="left"; g.font=FUENTE("700",38);
-  g.fillText("Formato de traslado", 28, 62);
-  g.font=FUENTE("400",22); g.fillStyle="rgba(255,255,255,.78)";
-  g.fillText(`${tienda(tr.envia).nombre} → ${tienda(tr.recibe).nombre}`, 28, 108);
-  if(im){ const lh=86, lw=im.naturalWidth*lh/im.naturalHeight; g.drawImage(im, W-28-lw, (BANDA-lh)/2, lw, lh); }
-  // fecha
-  g.fillStyle="rgba(255,255,255,.18)"; g.fillRect(0,BANDA,W,1);
-  g.fillStyle="#ffffff"; g.font=FUENTE("700",24); g.fillText("Fecha:", 28, BANDA+FECHA/2);
-  g.font=FUENTE("400",24); g.fillText(fechaTxt(fecha()), 28+g.measureText("Fecha:  ").width+40, BANDA+FECHA/2);
-  // encabezado de la tabla
-  let y=BANDA+FECHA;
+  if(im){ const lh=96, lw=im.naturalWidth*lh/im.naturalHeight; g.drawImage(im, W-60-lw, (BANDA-lh)/2+8, lw, lh); }
+  g.textBaseline="middle"; g.fillStyle="#ffffff";
+  g.textAlign="left"; g.font=FUENTE("700",24); g.fillText("Fecha:", PAD, BANDA+FECHA/2);
+  g.textAlign="center"; g.font=FUENTE("400",22); g.fillText(fechaCorta(fecha()), COLS[0].w+COLS[1].w+COLS[2].w/2, BANDA+FECHA/2);
+  // encabezado gris
+  let y=BANDA+FECHA, x=0;
   g.fillStyle="#808080"; g.fillRect(0,y,W,CAB);
-  g.fillStyle="#ffffff"; g.font=FUENTE("700",22); g.textAlign="center";
-  let x=0; COLS.forEach(col=>{ g.fillText(col.t, x+col.w/2, y+CAB/2); x+=col.w; });
-  y+=CAB;
-  // filas
-  const linea=(y1)=>{ g.fillStyle="#bfbfbf"; g.fillRect(0,y1,W,1); };
-  filas.forEach(f=>{
-    linea(y);
-    g.fillStyle="#000000"; g.font=FUENTE("400",22);
-    g.textAlign="left"; g.fillText(f.x.c, PAD, y+f.h/2);
-    f.l.forEach((l,i)=>g.fillText(l, COLS[0].w+PAD, y+f.h/2+(i-(f.l.length-1)/2)*28));
-    g.textAlign="center";
-    g.fillText(String(f.x.n), COLS[0].w+COLS[1].w+COLS[2].w/2, y+f.h/2);
-    g.fillText(tr.envia, COLS[0].w+COLS[1].w+COLS[2].w+COLS[3].w/2, y+f.h/2);
-    g.fillText(tr.recibe, W-COLS[4].w/2, y+f.h/2);
-    y+=f.h;
+  g.font=FUENTE("700",21);
+  COLS.forEach((col,ci)=>{
+    g.fillStyle="#ffffff"; g.textAlign=col.al;
+    g.fillText(col.t, col.al==="left" ? x+PAD : x+col.w/2, y+CAB/2);
+    if(ci) g.fillRect(x, y, 1, CAB);
+    x+=col.w;
   });
-  // total
-  g.fillStyle="#f2f2f2"; g.fillRect(0,y,W,TOT); linea(y);
-  g.fillStyle="#000000"; g.font=FUENTE("700",22); g.textAlign="right";
-  g.fillText("Total de unidades", COLS[0].w+COLS[1].w-PAD, y+TOT/2);
-  g.textAlign="center"; g.fillText(String(totalU()), COLS[0].w+COLS[1].w+COLS[2].w/2, y+TOT/2);
-  // líneas de las columnas y el borde
-  g.fillStyle="#bfbfbf"; x=0;
-  COLS.slice(0,-1).forEach(col=>{ x+=col.w; g.fillRect(x, BANDA+FECHA, 1, H-BANDA-FECHA); });
-  g.fillRect(0,H-1,W,1); g.fillRect(0,BANDA+FECHA,1,H-BANDA-FECHA); g.fillRect(W-1,BANDA+FECHA,1,H-BANDA-FECHA);
+  y+=CAB;
+  // filas con borde
+  const y0=y;
+  g.font=FUENTE("400",21);
+  filas.forEach(f=>{
+    const cy=y+f.h/2; let cx=0;
+    g.fillStyle="#000000";
+    g.textAlign="left"; g.fillText(f.x.c, PAD, cy);
+    f.l.forEach((l,i)=>g.fillText(l, COLS[0].w+PAD, cy+(i-(f.l.length-1)/2)*26));
+    g.textAlign="center";
+    cx=COLS[0].w+COLS[1].w; g.fillText(String(f.x.n), cx+COLS[2].w/2, cy);
+    cx+=COLS[2].w; g.fillText(tr.envia, cx+COLS[3].w/2, cy);
+    cx+=COLS[3].w; g.fillText(tr.recibe, cx+COLS[4].w/2, cy);
+    y+=f.h;
+    g.fillRect(0, y-1, W, 1.5);
+  });
+  // líneas de las columnas y el borde de afuera
+  g.fillStyle="#000000"; x=0;
+  g.fillRect(0, y0, W, 1.5);
+  COLS.forEach((col,ci)=>{ if(ci) g.fillRect(x, y0, 1.5, y-y0); x+=col.w; });
+  g.fillRect(0, y0, 1.5, y-y0); g.fillRect(W-1.5, y0, 1.5, y-y0);
   return c;
 }
 let turno=0;
