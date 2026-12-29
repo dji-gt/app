@@ -30,6 +30,7 @@
   .appbar b{font-size:17px;font-weight:750}
   .appbar .sub{font-size:13px;color:rgba(255,255,255,.6);font-weight:600}
   .ab-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .appbar .logo{height:26px;opacity:.95;margin-left:4px}
   .ab-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 13px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
   .ab-btn:hover{background:rgba(255,255,255,.18)}
   .ab-btn.cy{background:var(--cyan);border-color:var(--cyan)}
@@ -194,6 +195,7 @@
     <button class="ab-btn cy" id="btnPantalla" title="Mostrar solo la ruleta en pantalla completa (para el cliente)">📺<span>Pantalla para el cliente</span></button>
     <button class="ab-btn" id="btnExcel" title="Exportar entregas e inventario a Excel">⬇️<span>Excel</span></button>
     <button class="ab-btn" id="btnAjustes" title="Premios, textos del afiche y más">⚙️<span>Ajustes</span></button>
+    <img src="../recepcion/logo.png" class="logo" alt="DJI">
   </div>
 </div>
 
@@ -312,9 +314,9 @@
 <canvas id="confeti"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="../nube.js?v=20261218b"></script>
+<script src="../nube.js?v=20261229a"></script>
 <script src="../recepcion/lib/exceljs.min.js"></script>
-<script src="../recepcion/catalog.js?v=20261218b"></script>
+<script src="../recepcion/catalog.js?v=20261229a"></script>
 <script>
 /* ============================================================
    Girá y Ganá — ruleta de premios con inventario.
